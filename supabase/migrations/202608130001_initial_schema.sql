@@ -27,6 +27,14 @@ create policy "Results are readable by their owner" on public.game_results for s
 create policy "Results are insertable by their owner" on public.game_results for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "Results are deletable by their owner" on public.game_results for delete to authenticated using ((select auth.uid()) = user_id);
 
+-- New Supabase projects can keep automatic Data API privileges disabled.
+-- Grant authenticated users only the operations required by the app; RLS
+-- policies above still restrict every operation to the current user's rows.
+grant usage on schema public to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, delete on public.game_results to authenticated;
+grant usage, select on sequence public.game_results_id_seq to authenticated;
+
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
