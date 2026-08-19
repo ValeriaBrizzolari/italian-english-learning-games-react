@@ -39,6 +39,7 @@ export default function AuthForm({ mode }) {
       <p>{isLogin ? t("Log in to see your saved progress.", "Accedi per vedere i progressi salvati.") : t("Save your scores and continue learning anytime.", "Salva i tuoi punteggi e continua a imparare quando vuoi.")}</p>
       <label>Email<input value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" required /></label>
       <label>{t("Password", "Password")}<input value={password} onChange={(event) => setPassword(event.target.value)} type="password" minLength="8" autoComplete={isLogin ? "current-password" : "new-password"} required /></label>
+      {isLogin && <Link className="forgot-password-link" to="/forgot-password">{t("Forgot your password?", "Hai dimenticato la password?")}</Link>}
       <button className="auth-primary" type="submit" disabled={busy}>{busy ? t("Please wait…", "Attendi…") : isLogin ? t("Log in", "Accedi") : t("Sign up", "Registrati")}</button>
       <div className="auth-divider"><span>{t("or", "oppure")}</span></div>
       <button className="google-button" type="button" onClick={continueWithGoogle}>{t("Continue with Google", "Continua con Google")}</button>

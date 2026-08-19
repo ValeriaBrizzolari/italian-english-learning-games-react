@@ -198,6 +198,7 @@ h1 { margin:0 0 16px; font-size:clamp(2.2rem,5vw,4.3rem); line-height:1.05; text
 .auth-divider::before, .auth-divider::after { content:""; height:2px; background:var(--border); flex:1; }
 .form-message { padding:10px; border-radius:10px; background:#fff1cc; }
 .guest-link { text-align:center; font-weight:700; color:var(--ink); }
+.forgot-password-link { justify-self:end; color:var(--ink); font-weight:700; }
 .profile-card { margin:20px auto; }
 .profile-card > h1, .profile-card > .eyebrow { text-align:center; }
 .progress-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:24px; }
