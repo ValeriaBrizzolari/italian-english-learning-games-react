@@ -1,28 +1,56 @@
-# Learn & Play Italian English
+# Learn & Play Italian ↔ English
 
-A React and JavaScript vocabulary-learning app with optional Supabase accounts and separate progress for each game.
+[**Play the live game →**](https://learn-and-play-italian-english.onrender.com/)
 
-## Planned first version
+A bilingual React vocabulary-learning platform for practising Italian and English through short picture-based games.
 
-- Guest play
-- Email/password and Google sign-in through Supabase
-- Animals, colors, and fruit games
-- English-to-Italian and Italian-to-English modes
-- Separate scores and saved progress per game
-- Review of missed words after every completed game
+## Features
 
-## Local setup
+- Six vocabulary categories: animals, colours, fruit, vegetables, clothes, and vehicles
+- Multiple difficulty levels
+- Italian-to-English and English-to-Italian modes
+- Picture and pronunciation audio prompts
+- Responsive guest play across desktop, phone, and tablet
+- Email/password and Google authentication through Supabase
+- Separate scores and saved progress for each game
+- Review of missed words after a completed game
 
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env.local` and add the Supabase project values when available.
-3. Start the app with `npm run dev`.
+## Built with
+
+- React
+- Vite
+- JavaScript and CSS
+- Supabase Authentication and PostgreSQL
+- Render
+
+## Run locally
+
+1. Install the dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env.local` and add the Supabase values if you want account login and saved progress.
+
+3. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+Guest play works without Supabase configuration.
 
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Open the SQL Editor and run `supabase/migrations/202608130001_initial_schema.sql`.
-3. Enable the Google provider under Authentication > Providers and add the Google OAuth client ID and secret.
-4. Add the local and Render URLs under Authentication > URL Configuration.
-5. Copy `.env.example` to `.env.local` and enter the project URL and publishable key.
+2. Run `supabase/migrations/202608130001_initial_schema.sql` in the SQL Editor.
+3. Enable the Google provider under **Authentication → Providers** and add the OAuth client ID and secret.
+4. Add the local and Render addresses under **Authentication → URL Configuration**.
+5. Add the project URL and publishable key to `.env.local`.
 
-Guest play works without Supabase. Account login and saved progress activate when the two environment values are present.
+## Production build
+
+```bash
+npm run build
+```
