@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AnswerChoice from "./AnswerChoice.jsx";
 import ProgressStars from "./ProgressStars.jsx";
 import ScoreSummary from "./ScoreSummary.jsx";
-import { playAudio } from "../../services/audio.js";
+import { playEffectAudio, playPromptAudio, stopAllAudio } from "../../services/audio.js";
 import { saveGameResult } from "../../services/progress.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useLanguage } from "../../context/LanguageContext.jsx";
@@ -17,6 +17,15 @@ function makeChoices(category, answer) {
   return shuffled([answer, ...alternatives]);
 }
 
+function SpeakerIcon() {
+  return (
+    <svg className="speaker-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <path d="M4 12.5v7h5l7 6V6.5l-7 6H4Z" fill="currentColor" />
+      <path d="M21 11a7 7 0 0 1 0 10M24.5 7.5a12 12 0 0 1 0 17" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function GameBoard({ category }) {
   const { user } = useAuth();
   const { language, t } = useLanguage();
@@ -28,6 +37,7 @@ export default function GameBoard({ category }) {
   const [missed, setMissed] = useState([]);
   const [hadWrongAttempt, setHadWrongAttempt] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [round, setRound] = useState(0);
   const advanceTimeoutRef = useRef(null);
 
   const answer = questions[index];
@@ -37,6 +47,7 @@ export default function GameBoard({ category }) {
 
   const beginGame = useCallback(() => {
     window.clearTimeout(advanceTimeoutRef.current);
+    stopAllAudio();
     setQuestions(shuffled(category.items));
     setIndex(0);
     setScore(0);
@@ -44,17 +55,21 @@ export default function GameBoard({ category }) {
     setChoiceStates({});
     setHadWrongAttempt(false);
     setFinished(false);
+    setRound((value) => value + 1);
   }, [category]);
 
-  useEffect(() => () => window.clearTimeout(advanceTimeoutRef.current), []);
+  useEffect(() => () => {
+    window.clearTimeout(advanceTimeoutRef.current);
+    stopAllAudio();
+  }, []);
 
   useEffect(() => {
     if (!answer || finished) return;
     setChoices(makeChoices(category, answer));
     setChoiceStates({});
     setHadWrongAttempt(false);
-    playAudio(answer.audio[promptLanguage]).catch(() => {});
-  }, [answer, category, promptLanguage, finished]);
+    playPromptAudio(answer.audio[promptLanguage]).catch(() => {});
+  }, [answer, category, promptLanguage, finished, round]);
 
   const missedIds = useMemo(() => new Set(missed.map((item) => item.id)), [missed]);
 
@@ -66,21 +81,20 @@ export default function GameBoard({ category }) {
         setHadWrongAttempt(true);
         if (!missedIds.has(answer.id)) setMissed((items) => [...items, answer]);
       }
-      playAudio("/assets/audio/effects/gameOver.wav").catch(() => {});
+      playEffectAudio("/assets/audio/effects/gameOver.wav").catch(() => {});
       return;
     }
 
     setChoiceStates((states) => ({ ...states, [item.id]: "correct", correct: true }));
     if (!hadWrongAttempt) setScore((value) => value + 1);
-    playAudio(answer.audio[promptLanguage]).catch(() => {});
-    playAudio("/assets/audio/effects/correctAnswer.wav").catch(() => {});
+    playEffectAudio("/assets/audio/effects/correctAnswer.wav").catch(() => {});
 
     advanceTimeoutRef.current = window.setTimeout(() => {
       if (index + 1 >= questions.length) {
         const finalScore = score + (hadWrongAttempt ? 0 : 1);
         const finalMissed = hadWrongAttempt && !missedIds.has(answer.id) ? [...missed, answer] : missed;
         setFinished(true);
-        playAudio("/assets/audio/effects/gameWon.wav").catch(() => {});
+        playEffectAudio("/assets/audio/effects/gameWon.wav").catch(() => {});
         if (user) saveGameResult({ userId: user.id, category: category.id, difficulty: category.level, score: finalScore, totalQuestions: questions.length, missedWordIds: finalMissed.map((word) => word.id) });
       } else {
         setIndex((value) => value + 1);
@@ -100,7 +114,12 @@ export default function GameBoard({ category }) {
       </div>
       <div className="prompt-area">
         <p>{category.choiceType === "color" ? t("Click the right color", "Clicca il colore giusto") : category.id === "fruit" ? t("Click the right fruit", "Clicca la frutta giusta") : category.id === "vegetables" ? t("Click the right vegetable", "Clicca la verdura giusta") : category.id === "vehicles" ? t("Click the right vehicle or machine", "Clicca il veicolo o la macchina giusta") : category.id === "clothes" ? t("Click the right item of clothing", "Clicca il vestito giusto") : t("Click the right animal", "Clicca l'animale giusto")}</p>
-        <div className="prompt-row"><h1>{answer?.translations[promptLanguage]}</h1><button className="sound-button" type="button" onClick={() => playAudio(answer.audio[promptLanguage]).catch(() => {})} aria-label={t("Play pronunciation", "Ascolta la pronuncia")}>🔊</button></div>
+        <div className="prompt-row">
+          <h1>{answer?.translations[promptLanguage]}</h1>
+          <button className="sound-button" type="button" onClick={() => playPromptAudio(answer.audio[promptLanguage]).catch(() => {})} aria-label={t("Play pronunciation", "Ascolta la pronuncia")}>
+            <SpeakerIcon />
+          </button>
+        </div>
       </div>
       <div className={`answer-grid ${category.choiceType === "color" ? "color-grid" : ""}`}>
         {choices.map((item) => <AnswerChoice key={item.id} item={item} type={category.choiceType} state={choiceStates[item.id]} onSelect={choose} />)}
